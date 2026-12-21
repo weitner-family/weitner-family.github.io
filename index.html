@@ -137,6 +137,23 @@ body{font-size:14px;line-height:1.45}
 @media(min-width:601px) and (max-width:860px) and (hover:hover){
   .brand .brand-name{display:none}
 }
+
+/* Christmas gift opening */
+#gift-intro[hidden]{display:none}
+#gift-intro{position:fixed;inset:0;z-index:1000;overflow:hidden;color:var(--paper);text-align:center;isolation:isolate}
+#gift-intro-scene,#gift-intro-canvas{position:absolute;inset:0;overflow:hidden}
+#gift-intro-scene{background:radial-gradient(ellipse at 50% 48%,#305948,#17372e 55%,#0b241e);isolation:isolate}
+#gift-intro-scene:before{content:"";position:absolute;inset:14px;border:1px solid currentColor;opacity:.2}
+#gift-intro .gift-snowfield{position:absolute;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+#gift-intro .gift-snow{animation:gift-snow-drift var(--s) linear infinite}
+@keyframes gift-snow-drift{from{transform:translateY(-6vh)}to{transform:translate(5vw,106vh)}}
+#gift-intro .gift-pine{position:absolute;width:min(27vw,42vh,460px);top:0;left:0;pointer-events:none;z-index:-1}
+#gift-intro .gift-pine.end{inset:auto 0 0 auto;transform:rotate(180deg)}
+#gift-intro-skip{position:absolute;right:18px;top:17px;font-size:13px;padding:10px 14px;border-radius:24px;background:#0b241e66;color:var(--paper);border:0}
+#gift-intro-skip:hover{text-decoration:underline}
+@media(max-width:520px){#gift-intro-scene:before{inset:9px}#gift-intro-skip{right:12px;top:12px}}
+@media(max-height:510px){#gift-intro-skip{right:10px;top:8px}#gift-intro .gift-pine{width:20vw}}
+@media(prefers-reduced-motion:reduce){#gift-intro{display:none}}
 </style>
 </head>
 <body class="tree-mode">
@@ -2124,6 +2141,599 @@ const resumed=Number.isInteger(history.state?.step) && history.state.person===st
 trail.index=resumed;
 trail.stack[resumed]=state.selection;
 try { history.replaceState({person:state.selection,step:resumed},''); } catch { trail.browser=false; }
+</script>
+
+<section id="gift-intro" aria-label="Christmas gift opening" hidden>
+  <div id="gift-intro-scene" aria-hidden="true"></div>
+  <canvas id="gift-intro-canvas" aria-hidden="true"></canvas>
+  <button id="gift-intro-skip" type="button">Skip intro</button>
+</section>
+<script>
+(() => {
+'use strict';
+const $=id=>document.getElementById(id);
+const cover=$('gift-intro'),scene=$('gift-intro-scene'),skip=$('gift-intro-skip');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+if (reduced.matches) return;
+const viewerParts=[document.querySelector('body > header.top'),document.querySelector('body > main')];
+if (viewerParts.some(part=>!part)) return;
+let seed=131;
+const rand=()=> (seed=seed*16807%2147483647)/2147483647;
+let fir='';
+function sprig(x,y,angle,length){
+let c=Math.cos(angle),s=Math.sin(angle);
+fir+=`<path d="M${x} ${y}l${length*c} ${length*s}" stroke="#967846" stroke-width="1.6"/>`;
+for(let i=0;i<length;i+=2){
+for(let k of [-1,1]){
+let a=angle+k*(.25+rand()*.94),l=(22+rand()*38)*Math.min(1,(length-i+15)/53);
+fir+=`<path d="M${x+i*c} ${y+i*s}q${l*.6*c} ${l*.6*s} ${Math.cos(a)*l} ${Math.sin(a)*l}" stroke="${['#708f6a','#95a679','#476f53','#c2bb82'][Math.floor(rand()*4)]}" stroke-width="${.5+rand()*1.25}"/>`
+}}
+}
+sprig(-15,-10,.39,243);sprig(52,17,.99,149);sprig(123,48,.04,141);sprig(-11,6,1.33,206);sprig(-15,-25,.12,326);
+for(let [x,y] of [[67,62],[85,69],[78,50],[50,79],[60,94],[166,20],[182,27]])fir+=`<circle cx="${x}" cy="${y}" r="8" fill="#9c3635" stroke="#69211a"/><circle cx="${x-2}" cy="${y-3}" r="2.6" fill="#e28b68"/>`;
+for(let cls of ['','end'])scene.insertAdjacentHTML('afterbegin',`<svg class="gift-pine ${cls}" viewBox="0 0 350 260" aria-hidden="true" fill="none">${fir}</svg>`);
+let snow='';
+for(let i=0;i<92;i++){
+snow+=`<i class="gift-snow" style="position:absolute;z-index:-1;top:0;left:${rand()*105-5}%;--s:${12+rand()*24}s;animation-delay:-${rand()*36}s;width:${1+rand()*3}px;aspect-ratio:1;border-radius:100%;background:#fff5d6;opacity:${rand()*.55+.1}"></i>`;
+}
+scene.insertAdjacentHTML('afterbegin','<div class="gift-snowfield" aria-hidden="true" style="overflow:hidden">'+snow+'</div>');
+const canvas=$('gift-intro-canvas'),ctx=canvas.getContext('2d'),PI=Math.PI;
+const mix=(a,b,t)=>a+(b-a)*t, clamp=x=>Math.min(1,Math.max(0,x));
+function ease(t,a,b){const x=clamp((t-a)/(b-a));return x*x*(3-2*x)}
+let w,h,unit,still=false;
+function resize(){
+ still=false;
+ w=innerWidth;h=innerHeight;unit=Math.min(w/485,h/526,1.85);
+ // Cap the number of pixels redrawn each frame on large Retina displays.
+ const dpi=Math.min(devicePixelRatio,2,Math.sqrt(2350000/(w*h)));
+ canvas.width=w*dpi;canvas.height=h*dpi;canvas.style.width=w+'px';canvas.style.height=h+'px';
+ ctx.setTransform(dpi,0,0,dpi,0,0);
+ for (const part of viewerParts) {
+  part.style.transformOrigin=(w/2-part.offsetLeft)+'px '+(h/2-part.offsetTop)+'px';
+ }
+}
+function gradient(a,b,colors){
+ const g=ctx.createLinearGradient(...a,...b);
+ colors.forEach((c,i)=>g.addColorStop(i/(colors.length-1),c));return g
+}
+function polygon(points,fill,edge){
+ ctx.beginPath();points.forEach(p=>ctx.lineTo(...p));ctx.closePath();
+ if(fill){ctx.fillStyle=fill;ctx.fill()}
+ if(edge){ctx.lineWidth=.85;ctx.strokeStyle=edge;ctx.stroke()}
+}
+function ellipse(x,y,rx,ry,c){
+ ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,2*PI);ctx.fill()
+}
+const red=['#6b1520','#ad3039','#8f1d2a','#68131f'];
+function foil(x,y,r){
+ ctx.beginPath();ctx.moveTo(x,y-r);
+ for(const [i,j] of [[1,0],[0,1],[-1,0],[0,-1]])ctx.quadraticCurveTo(x,y,x+i*r*.75,y+j*r);
+ ctx.fillStyle='#f5ce84';ctx.fill()
+}
+function paper(map,width,height,colors){
+ const pts=[map(-width,0),map(width,0),map(width,height),map(-width,height)];
+ polygon(pts,gradient(pts[0],pts[1],colors),'#d67e5b');
+ ctx.save();ctx.clip();ctx.strokeStyle='#ebac7655';ctx.lineWidth=.6;
+ ctx.beginPath();
+ for(let i=-width-height;i<=width+height;i+=36){
+ for(let s of [-1,1]){ctx.moveTo(...map(i,0));ctx.lineTo(...map(i+s*height,height))}
+ }
+ ctx.stroke();
+ for(let j=9;j<height;j+=18)for(let i=-width+9+(j%36===9?0:18);i<=width;i+=36){
+ const [x,y]=map(i,j);foil(x,y,Math.abs(map(i+5,j)[0]-x))
+ }
+ ctx.restore()
+}
+// A folded satin strip in the coordinate system of the box. Centre lines use
+// material length, so taking in a loop pays the same length out into its tail.
+const plus=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
+const minus=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const len=a=>Math.sqrt(dot(a,a));
+const norm=a=>mul(a,1/(len(a)||1));
+const blend=(a,b,t)=>plus(mul(a,1-t),mul(b,t));
+function cubic(a,b,c,d,x){
+ const y=1-x;
+ return plus(plus(mul(a,y*y*y),mul(b,3*x*y*y)),plus(mul(c,3*x*x*y),mul(d,x*x*x)))
+}
+
+const lamp=norm([-.58,.97,.62]),eye=[0,Math.sin(.43),Math.cos(.43)];
+const key=norm(plus(lamp,eye)),rimLight=norm([.94,.35,.13]);
+// Small depth buffer just for the silk. This also works offline without WebGL.
+// Interpolate light across each facet before applying the silk colour ramp.
+const cloth=document.createElement('canvas'), brush=cloth.getContext('2d');
+if (!ctx || !brush) return;
+let pixels,zbuf,ratio,bw,bh,ox,oy;
+const dyes=new Uint32Array(1024);
+const golds=[[65,28,9],[113,53,12],[158,86,26],[192,126,51],[218,161,79],[241,199,121],[250,218,155],[255,240,198],[255,251,228]];
+for(let i=0;i<1024;i++){
+ const k=i/128,j=k|0,[r,g,b]=blend(golds[j],golds[j+1],k-j);
+ dyes[i]=(255<<24)|((b|0)<<16)|((g|0)<<8)|(r|0)
+}
+function buffer(){
+ ratio=Math.min(2.25,2.16/unit);
+ const width=Math.ceil(w*ratio),height=Math.ceil(Math.min(h,534*unit)*ratio);
+ ox=(w-width/ratio)/2;oy=(h-height/ratio)/2;
+ if(width!==bw||height!==bh){
+  bw=cloth.width=width;bh=cloth.height=height;
+  pixels=brush.createImageData(bw,bh);zbuf=new Float32Array(bw*bh)
+ }
+ new Uint32Array(pixels.data.buffer).fill(0);zbuf.fill(-1e4);
+}
+function triangle(a,b,c,out){
+ const dx=b[0]-a[0],dy=b[1]-a[1],ex=c[0]-a[0],ey=c[1]-a[1];
+ const det=dx*ey-dy*ex;
+ if(Math.abs(det)<.0001)return;
+ const x0=Math.max(0,Math.ceil(Math.min(a[0],b[0],c[0]))),x1=Math.min(bw-1,Math.max(a[0],b[0],c[0]));
+ const y0=Math.max(0,Math.ceil(Math.min(a[1],b[1],c[1]))),y1=Math.min(bh-1,Math.max(a[1],b[1],c[1]));
+ for(let y=y0;y<=y1;y++){
+  let v=((x0-a[0])*ey-(y-a[1])*ex)/det,u=((y-a[1])*dx-(x0-a[0])*dy)/det;
+  for(let x=x0,i=y*bw+x;x<=x1;x++,i++,v+=ey/det,u-=dy/det){
+   if(v<-.001||u<-.001||v+u>1.001)continue;
+   const z=a[2]+(b[2]-a[2])*v+(c[2]-a[2])*u;
+   if(z<=zbuf[i])continue;
+   zbuf[i]=z;
+   if(!out)continue;
+   const light=a[3]+(b[3]-a[3])*v+(c[3]-a[3])*u;
+   const grain=(((x*13+y*23)^(x*3+y*7))&15)-7;
+   out[i]=dyes[Math.max(0,Math.min(1023,(light+grain)|0))]
+  }
+ }
+}
+// Very fine selvedges, with more samples where the hems catch the light.
+const rows=[-1,-.966,-.935,-.90,-.8,-.65,-.5,-.35,-.2,-.1,0,.1,.2,.35,.5,.65,.8,.90,.935,.966,1];
+function fabric(path,project){
+ const data=new Uint32Array(pixels.data.buffer);
+ const surface=path.map(({p,axis,width,pleat=0,bias=0,arch=1},i)=>{
+  const t=norm(minus(path[Math.min(path.length-1,i+1)].p,path[Math.max(0,i-1)].p));
+  const across=norm(minus(axis,mul(t,dot(axis,t))));
+  const n=norm(cross(t,across));
+  return rows.map(q=>{
+   const ridge=arch*(1-q*q)+pleat*(Math.cos(q*PI*2.1+i*.017)+.35*Math.sin(q*9));
+   return plus(plus(p,mul(across,q*width)),plus(mul(n,ridge),mul(t,bias*q)))
+  })
+ });
+ let prev;
+ for(let i=0;i<surface.length;i++){
+  const slice=surface[i],before=surface[Math.max(0,i-1)],after=surface[Math.min(surface.length-1,i+1)];
+  const projected=slice.map((p,j)=>{
+   const tangent=norm(minus(after[j],before[j]));
+   const edge=minus(slice[Math.min(j+1,rows.length-1)],slice[Math.max(j-1,0)]);
+   let n=norm(cross(tangent,edge));
+   if(dot(n,eye)<0)n=mul(n,-1);
+   const a=Math.max(0,dot(n,lamp)),k=Math.max(0,dot(n,key));
+   const gloss=Math.exp(-14*dot(tangent,key)**2)*k**3;
+   const rim=Math.max(0,dot(n,rimLight))**9;
+   const seam=Math.abs(rows[j]);
+   const q=rows[j];
+   const stripe=.039*Math.sin(5*q+2.1*n[0])+.032*Math.cos(q*2.6)+.071*Math.exp(-46*(q+.49)**2)+.048*Math.exp(-43*(q-.7)**2);
+   const value=(path[i].light??1)*(.14+.35*a+.21*gloss+.235*k**22+.25*rim+.05*(1-dot(n,eye))+stripe+.096)+(seam>.95 ? .17 : seam>.93 ? -.13 : 0);
+   const [x,y]=project(...p);
+   return [(x-ox)*ratio,(y-oy)*ratio,1/(1-(dot(p,eye)+(path[i].over??0))/1150),value*1023]
+  });
+  if(prev)for(let j=1;j<rows.length;j++){
+    triangle(prev[j-1],projected[j-1],projected[j],data);
+    triangle(prev[j-1],prev[j],projected[j],data)
+  }
+  prev=projected;
+ }
+}
+function bowLoop(side,pull,anchor){
+ // The outer bend tips over as the free end is pulled. The inner return
+ // stays against the lid until the last few centimetres feed through.
+ const s=1-pull,loop=[];
+ const l=(side===1?112:119)*s,b=(side===1?46:44)*s*(1-.22*pull);
+ const start=[0,3,0],crown=[l,b*.65,-14*s],end=[0,-5*s,6*s];
+ for(let i=0;i<=76;i++){
+  const q=i/76;
+  const local=q<.5?cubic(start,[.46*l,b,-26*s],[l*1.01,b*1.45,-31*s],crown,q*2):
+   cubic(crown,[l*.99,.14*b,-8*s],[l*.53,.04*b,3*s],end,q*2-1);
+  const p=plus(anchor,[side*local[0],local[1],local[2]]);
+  const f=Math.sin(PI*q);
+  const roll=-.70+.55*ease(q,.25,.77)+.038*side+.18*pull;
+  loop.push({p,axis:[side*(.06-.79*Math.exp(-58*(q-.5)**2)),Math.sin(roll),Math.cos(roll)],width:(11+12*f)*Math.min(1,s*4),pleat:2*(1-f)*s,arch:2.7*s})
+ }
+ return loop
+}
+function distance(path){
+ let total=0;
+ for(let i=1;i<path.length;i++)total+=len(minus(path[i].p,path[i-1].p));
+ return total
+}
+const reserve=[-1,1].map(side=>distance(bowLoop(side,0,[0,0,0])));
+// Local axes at the bow, in the camera plane. The cut ends curl toward one
+// another as the loops give up their length. Sample the guide by arc length.
+const sky=[0,eye[2],-eye[1]];
+const inView=(x,y,z)=>plus([x,0,0],plus(mul(sky,y),mul(eye,z)));
+const profile=[];
+for(let i=0;i<=180;i++){
+ const q=i/180;
+ const p=q<=.5?cubic([0,0,0],[34,33,18],[110,64,19],[110,115,-8],q*2):
+   cubic([110,115,-8],[110,183,-44],[35,188,-8],[-4,120,8],q*2-1);
+ const prev=profile[i-1];
+ profile.push({p,d:i?prev.d+len(minus(p,prev.p)):0});
+}
+const lobeLength=profile[180].d;
+function lobe(d){
+ let lo=0,hi=180;
+ while(hi>lo+1){const m=(hi+lo)>>1;if(profile[m].d<d)lo=m;else hi=m}
+ const a=profile[lo],b=profile[hi];
+ return blend(a.p,b.p,(d-a.d)/(b.d-a.d))
+}
+function edgeMix(a,b,t){
+ return {p:blend(a.p,b.p,t),axis:blend(a.axis,b.axis,t),width:mix(a.width,b.width,t),
+  arch:mix(a.arch,b.arch,t),bias:mix(a.bias||0,b.bias||0,t),pleat:mix(a.pleat||0,b.pleat||0,t)}
+}
+// Both halves meet the underside tangentially. The ribbon running around
+// the front lip lifts away in a soft curve as tension shifts to the right.
+function band(time,side,anchor,released,pull){
+ const front=side===1,dt=time-(front ? .10 : 0);
+ const peel=ease(dt,2.08,2.78);
+ const path=[];
+ const row=(p,axis,width=21,pleat=0,bias=0,arch=1)=>path.push({p,axis,width,pleat,bias,arch});
+ const ramp=ease(dt,1.91,2.44);
+ const base=[0,-153-16*peel,side*123];
+ const corner=[0,36,side*126],root=plus(anchor,[0,-5,0]);
+ const a=plus(corner,[side*7*ramp,2+8*ramp,-side*54]);
+ const b=plus(root,[-side*12,-9,side*43]);
+ for(let i=0;i<=64;i++){
+  const q=i/64;
+  row(cubic(base,[0,-92,side*124],[0,-8,side*127],corner,q),[1,0,0],21,.17,0,-side*1.6)
+ }
+ for(let i=1;i<=40;i++){
+  const q=i/40;
+  row(cubic(corner,a,b,root,q),[1,0,0],21-12*ease(q,.65,1),ease(q,.55,1)*1.35,0,-side*1.6)
+ }
+ const length=158+released+(front?309:295)-distance(path);
+ const float=ease(dt,.42,1.25),unfold=ease(dt,1.73,2.34);
+ const twirl=float*(1-unfold);
+ let pos=root;
+ const N=104;
+ for(let i=1;i<=N;i++){
+  const q=i/N,d=q*length,gather=ease(d,0,43);
+  const heading=(front ? .99 : .93)*(1-pull)+.17*pull+.14*Math.sin(.043*d-.02*released);
+  const lift=-.15+.12*pull+.17*Math.cos(d*.043+.35*side-pull*2)+.26*pull*Math.cos(d*.022-dt*3+side);
+  const v=[side*Math.cos(heading)*Math.cos(lift),Math.sin(lift),Math.sin(heading)*Math.cos(lift)];
+  const roll=.51+.32*Math.sin(d*.029+side*.35-pull*2)+.29*pull*Math.cos(d*.021-dt*4)-.28*(1-pull);
+  const normal=blend([1,0,0],[-side*Math.sin(heading)*Math.cos(roll),-Math.sin(roll),Math.cos(heading)*Math.cos(roll)],gather);
+  const u=q*mix(length/(158+reserve[front?1:0]),1,pull**3);
+  const guide=lobe(u*lobeLength),prev=lobe((u-u/i)*lobeLength);
+  const tan=norm(minus(guide,prev));
+  const phi=Math.atan2(tan[1],tan[0])+(tan[0]<0&&tan[1]<0?PI*2:0);
+  const pitch=Math.atan2(dot(v,sky),v[0]*side)-.26*Math.sin(unfold*PI);
+  const dir=mix(pitch,phi,twirl),z=mix(dot(v,eye),tan[2],twirl);
+  const r=Math.sqrt(1-z*z);
+  const t=inView(side*Math.cos(dir)*r,Math.sin(dir)*r,z);
+  const curl=.65+.49*Math.cos(u*PI*2.5-.3+side*.19)+.16*Math.sin(8*dt+u*3);
+  const facing=inView(side*Math.sin(dir)*Math.cos(curl),-Math.cos(dir)*Math.cos(curl),Math.sin(curl));
+  const dl=mix(length/N,len(minus(guide,prev)),twirl)*(1-.18*Math.sin(PI*twirl));
+  pos=plus(pos,mul(t,dl));
+  pos[1]=Math.max(pos[1],38+13*gather*(1-pull));
+  const axis=blend(normal,facing,twirl);
+  const crossOver=mul(eye,side*15*twirl*ease(u,.70,.96));
+  row(plus(pos,crossOver),axis,21-12*(1-gather),1.3*(1-gather),ease(q,.82,1)*mix(10,-10,twirl),1.45)
+ }
+ if(!ramp)return path;
+ // Straighten the bend over the lid into a long travelling fold. Keep
+ // the lower contact locked to the same point, even while the tip moves.
+ const baseOut=side*128;
+ const crest=[side*92,-17-132*peel,baseOut+side*(front?50:12)];
+ const beyond=plus(crest,[side*130,10+28*peel,side*11]);
+ const A=plus(base,[0,66*(1-peel)-6*peel,side*(10+45*peel)]);
+ const B=plus(crest,[-side*60,-21-3*peel,side*4]);
+ const C=plus(crest,[side*45,16,side*(-3)]);
+ const E=plus(beyond,[-side*47,7,side*7]);
+ const travel=ease(dt,1.99,2.58);
+ for(let i=0;i<path.length;i++){
+  const u=Math.min(1,i/64),v=(i-64)/40,d=(i-104)*3.6;
+  const p=i<=64?cubic(base,A,B,crest,u):i<=104?cubic(crest,C,E,beyond,v):
+   plus(beyond,[side*d,21*(Math.sin(d*.017+2)-Math.sin(2)),side*-9*Math.sin(.025*d)]);
+  const f=ease(i,0,63);
+  const roll=(.79*Math.sin(i*.048-time*6+side*.3)+.23*Math.sin(i*.07-time*8))*f;
+  const axis=[1-f,-f*.84,roll+.08];
+  const guide={p,axis,width:21,arch:1.3};
+  path[i]=edgeMix(path[i],guide,travel);
+  // Carry the fabric over the top lip before it drops down the face.
+  const floatOver=4*travel*(1-travel)*ease(i,36,73)*(1-ease(i,130,182));
+  path[i].p[1]+=54*floatOver;
+  path[i].p[2]+=side*68*floatOver;
+ }
+ return path
+}
+// Slice the single continuous strip by distance, including bias-cut tips.
+// Pulling from the right consumes the slack at the back, then the entire
+// underpass, before the trailing end finally emerges from the front.
+function windowOfSilk(curve,lo,hi){
+ const out=[];let d=0;
+ for(let i=1;i<curve.length;i++){
+  const a=curve[i-1],b=curve[i],ds=len(minus(b.p,a.p));
+  if(ds<1e-6)continue;
+  if(d+ds>lo+.00001&&d<hi-.00001){
+   if(!out.length)out.push(edgeMix(a,b,clamp((lo-d)/ds)));
+   out.push(d+ds<=hi?b:edgeMix(a,b,(hi-d)/ds))
+  }
+  d+=ds;
+  if(d>=hi)break
+ }
+ return out
+}
+function knot(t,anchor){
+ const open=ease(t,1.91,2.29),curl=[];
+ for(let i=0;i<=44;i++){
+  const q=i/44,angle=mix(-.52,3.3,q);
+  const a=[2*Math.sin(angle),18*Math.cos(angle),23*Math.sin(angle)];
+  const p=plus(anchor,blend(a,[7,-4,21*q-7],open));
+  curl.push({p,over:21*(1-open**4),axis:[1,.12,.12],width:(18+2*Math.sin(q*PI))*(1-open**2),pleat:.55,arch:-1.5})
+ }
+ return curl
+}
+function ribbon(time,P){
+ buffer();
+
+ const lift=Math.sin(PI*ease(time,.46,2.15));
+ const anchor=[-4*lift,53+lift*10,4];
+ const layers=[],sides=[];
+ for(const side of [-1,1]){
+  const pull=ease(time,side===1 ? .61 : .47,side===1?1.54:1.46);
+  const loop=bowLoop(side,pull,anchor);
+  const released=reserve[side===1?1:0]-distance(loop);
+  sides.push(band(time,side,anchor,released,pull));
+  if(pull<.995)layers.push(loop.map((r,i)=>({...r,light:1-.44*ease(i,32,47)})))
+ }
+ if(time<2.1)layers.push(knot(1.91+.38*ease(time,1.75,2.1),anchor));
+ const [back,foreground]=sides;
+ // A pair of rounded 10-unit bends and the flat span across the base.
+ const under=[];
+ const slack=13*(ease(time,1.69,2.39)-ease(time,2.63,3.1));
+ for(let i=1;i<80;i++){
+  let y=-163,z;
+  if(i<=12||i>=68){
+   const a=Math.min(i,80-i)*PI/24;
+   z=(i<40?-1:1)*(113+10*Math.cos(a));y=-153-10*Math.sin(a)
+  }else z=(i-40)*113/28;
+  y-=slack*(1-ease(Math.abs(z),50,117));
+  y-=16*ease(time-(z>0 ? .10 : 0),2.08,2.78)*ease(Math.abs(z),48,120);
+  under.push({p:[0,y,z],width:21,axis:[1,0,0],arch:1.2,light:.63})
+ }
+ const path=[...back.reverse().map(r=>({...r,arch:-r.arch,pleat:-r.pleat})),...under,...foreground];
+ const length=distance(path);
+
+ // The trailing cut passes the rear lower edge, the front edge, then
+ // catches the air. Distance and velocity match at each handoff.
+ const reach=Math.max(430,w/unit*.55);
+ const moving=ease(time,1.96,3.57);
+ const first=1466*moving + (reach-400)*ease(time,2.86,3.37);
+ const last=path.at(-1);
+ const tangent=norm(minus(last.p,path.at(-3).p));
+ for(let i=1;i<=50;i++){
+  path.push({...last,p:plus(last.p,mul(tangent,i*40)),axis:last.axis.slice()})
+ }
+ const strip=windowOfSilk(path,first,first+length);
+ // The last few inches lose tension once the tip clears the lower lip.
+ const flutter=ease(time,2.91,3.13);
+ if(flutter){
+  let d=0;
+  for(let i=0;i<strip.length && d<150;i++){
+   const a=strip[i];
+   if(i+1<strip.length)d+=len(minus(a.p,strip[i+1].p));
+   const weight=flutter*(1-ease(d,0,150));
+   a.p[1]+=weight*22*Math.sin(time*15-d*.02);
+   a.axis[2]+=weight*.46*Math.cos(time*15-d*.02);
+   a.bias=weight*10;
+  }
+ }
+ if(strip.length>1)layers.unshift(strip);
+ // Soft contact shadows on the lid.
+ ctx.save();
+ polygon([P(-168,33,-124),P(168,33,-124),P(168,33,124),P(-168,33,124)]);ctx.clip();
+ ctx.globalAlpha=.34*(1-ease(time,1.82,2.27));
+ ctx.filter='blur('+Math.max(2,5*unit)+'px)';
+ ctx.strokeStyle='#31080e';ctx.lineWidth=31*unit;
+ for(const path of layers){
+  ctx.beginPath();
+  for(const {p:[x,y,z]} of path)if(y>32)ctx.lineTo(...P(x+.24*(y-33),33,z+.25*(y-33)));
+  ctx.stroke()
+ }
+ ctx.restore();
+ // A narrow shadow remains on the front while the ribbon is in contact.
+ if(time<2.6){
+  ctx.save();
+  polygon([P(-168,33,124),P(168,33,124),P(160,-160,119),P(-160,-160,119)]);ctx.clip();
+  ctx.strokeStyle='#3f0e16';ctx.globalAlpha=.45*(1-ease(time,1.86,2.54));
+  ctx.filter='blur('+3*unit+'px)';ctx.lineWidth=42*unit;
+  ctx.beginPath();
+  for(const {p:[x,y,z]} of foreground.slice(0,65)){
+   ctx.lineTo(...P(x+4+.28*(z-120),y-1,123));
+   if(y>30)break
+  }
+  ctx.stroke();ctx.restore()
+ }
+ // Hide the silk that is inside the silhouette, just as the gift itself
+ // hides the length that is travelling across the underside.
+ const corner=(x,y,z)=>{
+  const [u,v]=P(x,y,z);
+  return [(u-ox)*ratio,(v-oy)*ratio,1/(1-dot([x,y,z],eye)/1150)]
+ };
+ function mask(y,z,Y,Z,half){
+  const a=corner(-half,y,z),b=corner(half,y,z),c=corner(half,Y,Z),d=corner(-half,Y,Z);
+  triangle(a,b,c);triangle(a,c,d)
+ }
+ mask(-160,119,0,119,160);
+ mask(-13,124,33,124,168);
+ mask(33,-124,33,124,168);
+ for(const path of layers)fabric(path,P);
+ brush.putImageData(pixels,0,0);ctx.drawImage(cloth,ox,oy,bw/ratio,bh/ratio);
+ // A single reflection at the crossing of the hems.
+ if(time>1.28 && time<1.88){
+  const glint=.84*Math.sin(PI*(time-1.28)/.6)**2;
+  const [x,y]=P(...plus(anchor,inView(-1,119,8)));
+  const r=unit*31;
+  const halo=ctx.createRadialGradient(x,y,0,x,y,r);
+  halo.addColorStop(0,'#fffce7');halo.addColorStop(.24,'#ffdd96c0');halo.addColorStop(1,'#ffd48200');
+  ctx.save();ctx.globalAlpha=glint;ctx.globalCompositeOperation='lighter';
+  ellipse(x,y,r,r,halo);foil(x,y,unit*21*glint);ctx.restore()
+ }
+}
+const motes=Array.from({length:55},()=>[rand()-.5,rand()-.5,rand(),rand()]);
+function draw(seconds){
+ // A separate clock keeps the camera move independent of the time spent untying.
+ if(still && seconds<.16)return;
+ still=seconds<.16;
+ const t=Math.max(0,2.66+(seconds-3.03)*1.18);
+ ctx.clearRect(0,0,w,h);
+ const open=ease(t,2.66,4.16), tilt=ease(t,2.84,5.12), dive=ease(t,4.12,6.38);
+ const angle=mix(.43,PI/2,tilt),s=Math.sin(angle),c=Math.cos(angle);
+ const D=mix(1150,440,dive);
+ const zoom=unit*(1-.075*(ease(seconds,.1,1.22)-ease(seconds,1.81,3.27)))*Math.pow((1+153/440)*Math.max(w/264,h/190)/unit,dive);
+ // The weight shifts up a little as the fabric slips underneath.
+ const rise=unit*13*(ease(seconds,1.69,2.39)-ease(seconds,2.63,3.1));
+ const heart=ease(seconds,.15,1.31)-ease(seconds,1.78,2.96);
+ const center=h*.5+unit*(62*heart-44*(1-ease(t,2.35,3.96)))-rise;
+ function P(x,y,z){
+ const f=zoom*D/(D-z*c-y*s);
+ return [w/2+x*f,center+(z*s-y*c)*f]
+ }
+ const rect=(x,y,z)=>[P(-x,y,-z),P(x,y,-z),P(x,y,z),P(-x,y,z)];
+ const outer=rect(160,0,119),rim=rect(152,0,111),base=rect(152,-153,111);
+ const [,y0]=P(0,-153,0);
+ const target=Math.min(1,zoom*D/(D+153*s)*Math.min(264/w,190/h));
+ // Scale the live viewer about the centre of the viewport. Using
+ // layout offsets leaves its chart sizing and scroll positions intact.
+ const opacity=ease(t,3.94,5.94);
+ for (const part of viewerParts) {
+  part.style.transform='translateY('+(y0-h/2)+'px) scale('+target+')';
+  part.style.opacity=opacity;
+ }
+ skip.style.opacity=1-ease(t,5.05,5.8);
+ const hole=rim.concat([rim[0]]).map(([x,y])=>x+'px '+y+'px').join(',');
+ scene.style.clipPath='polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,'+hole+')';
+ // Shadow and front panel
+ ctx.save();ctx.globalAlpha=1-tilt;
+ const shadow=P(0,-161,20);
+ ctx.translate(shadow[0],shadow[1]+rise);ctx.scale(unit,unit*.22);
+ const shade=ctx.createRadialGradient(0,0,0,0,0,234);
+ shade.addColorStop(0,'#050d09aa');shade.addColorStop(1,'#050d0900');ellipse(0,0,235,235,shade);ctx.restore();
+ if(P(0,-160,119)[1]>outer[3][1]){
+ paper((x,y)=>P(x,-y,119),160,160,red);
+ const drop=1-ease(t,2.67,3.32);
+ polygon([outer[3],outer[2],P(160,-22*drop,119),P(-160,-22*drop,119)],'#33041170');
+ }
+ // Inside, tapered walls lead to the live preview.
+ polygon(outer,'#bd7835','#f5ce84');
+ ctx.save();ctx.clip();
+ ctx.globalCompositeOperation='destination-out';polygon(rim,'black');ctx.globalCompositeOperation='source-over';
+ ctx.clip();
+ for(let i=0;i<4;i++){
+ const j=(i+1)%4;
+ polygon([rim[i],rim[j],base[j],base[i]],gradient(rim[i].map((v,k)=>(v+rim[j][k])/2),base[i].map((v,k)=>(v+base[j][k])/2),['#803526','#d98f48','#ffe5a0','#fff7db']),'#dab274');
+ }
+ // The opening brightens before the detail at the bottom comes into focus.
+ ctx.globalAlpha=1-ease(t,4.04,5.98);
+ polygon(base,'#fff6d8');
+ ctx.restore();
+ // Hinged lid rotates about the rear edge. Paint the visible side of each face.
+ const a=open*1.93+.045*Math.sin(PI*ease(t,4.16,4.69));
+ function lid(x,z,offset){return P(x,z*Math.sin(a)+offset*Math.cos(a),-124+z*Math.cos(a)-offset*Math.sin(a))}
+ const face=(v)=>[lid(-168,0,v),lid(168,0,v),lid(168,248,v),lid(-168,248,v)];
+ if(a<angle){
+ paper((x,y)=>lid(x,y,33),168,248,['#a32a34','#c64b48','#ac3039','#932431']);
+ }
+ paper((x,y)=>lid(x,248,33-y),168,46,red);
+ if(a>=angle){
+ const under=face(-13);
+ polygon(under,gradient(under[0],under[3],['#783125','#bd7042','#edbd79']),'#ffda8e');
+ polygon([lid(-158,10,-13),lid(158,10,-13),lid(158,238,-13),lid(-158,238,-13)],null,'#ffe2a7');
+ const [mx,my]=lid(0,124,-13);
+ ctx.save();ctx.translate(mx,my);ctx.scale(zoom,zoom*Math.sin(a-angle));
+ ctx.strokeStyle='#ffe4ad';ctx.lineWidth=1.25;ctx.beginPath();ctx.arc(0,0,39,0,2*PI);ctx.stroke();
+ ctx.fillStyle='#ffe4ad';ctx.textAlign='center';ctx.font='italic 49px Georgia';ctx.fillText('W',0,16);ctx.restore()
+ }
+ if(seconds<3.39)ribbon(seconds,P);
+ if(t>2.75&&t<5.86){
+ ctx.save();
+ const light=ctx.createRadialGradient(w/2,center,0,w/2,center,zoom*244);
+ light.addColorStop(0,'#fff9db');light.addColorStop(.55,'#ffdb8788');light.addColorStop(1,'#ffe19c00');
+ ctx.globalAlpha=ease(t,2.8,3.74)*(1-ease(t,3.74,5.44));
+ ellipse(w/2,center,zoom*244,zoom*244,light);
+ for(const [x,z,d,r] of motes){
+ const f=clamp((t-2.99-d*.72)/2.02);
+ if(!f||f>=1)continue;
+ ctx.globalAlpha=Math.sin(PI*f);
+ const pos=P(x*(215+f*350),f*240,z*(122+f*320));
+ foil(...pos,(1+r*5)*unit)
+ }
+ ctx.restore()
+ }
+}
+
+let frame,elapsed=0,last=0;
+const savedStyles=viewerParts.map(part=>({
+ transform:part.style.transform,
+ transformOrigin:part.style.transformOrigin,
+ opacity:part.style.opacity,
+ inert:part.inert
+}));
+let active=false;
+function finish(){
+ if (!active) return;
+ active=false;
+ cancelAnimationFrame(frame);
+ cover.hidden=true;
+ viewerParts.forEach((part,i)=>{
+  const saved=savedStyles[i];
+  part.style.transform=saved.transform;
+  part.style.transformOrigin=saved.transformOrigin;
+  part.style.opacity=saved.opacity;
+  part.inert=saved.inert;
+ });
+ if (document.activeElement===skip) skip.blur();
+ canvas.width=cloth.width=0;bw=bh=0;pixels=zbuf=null;
+ window.removeEventListener('resize',onResize);
+ document.removeEventListener('keydown',onKey,true);
+ cover.remove();
+}
+function play(now){
+ if (!active) return;
+ try {
+  if(document.hidden){last=0;frame=requestAnimationFrame(play);return}
+  if(last)elapsed+=Math.min(80,now-last)/1000;
+  last=now;
+  if(reduced.matches||elapsed>=6.19){finish();return}
+  draw(elapsed);
+  frame=requestAnimationFrame(play);
+ } catch (error) {
+  console.warn('Christmas intro ended early.',error);
+  finish();
+ }
+}
+function onResize(){
+ try { resize(); }
+ catch (error) { finish(); }
+}
+function onKey(event){
+ if(event.key==='Escape'){
+  event.preventDefault();
+  event.stopPropagation();
+  finish();
+ }
+}
+skip.addEventListener('click',finish);
+window.addEventListener('resize',onResize);
+document.addEventListener('keydown',onKey,true);
+active=true;
+try {
+ viewerParts.forEach(part=>{part.inert=true});
+ resize();
+ draw(0);
+ cover.hidden=false;
+ frame=requestAnimationFrame(play);
+} catch (error) {
+ console.warn('Christmas intro ended early.',error);
+ finish();
+}
+})();
 </script>
 </body>
 </html>
