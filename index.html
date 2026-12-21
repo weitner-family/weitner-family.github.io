@@ -104,18 +104,37 @@ body{font-size:14px;line-height:1.45}
 .route-line.david{stroke:#62876f}
 .route-line.kathy{stroke:#a78762}
 .route-line.pending{stroke:#b4532a;stroke-width:2;stroke-dasharray:5 4}
+
+/* Phones use two short rows; search and place filters open over the chart on demand. */
+.mobile-control{display:none}
+@media(max-width:600px),(max-width:960px) and (hover:none) and (pointer:coarse){
+  .bar{position:relative;flex-wrap:nowrap;gap:7px;padding:5px 9px}
+  .brand{flex:none;min-width:0;gap:0}.brand .brand-name{display:none}.brand .mark{width:30px;height:30px}
+  .side-toggle{order:0;flex:1 1 auto;min-width:0;padding:2px;gap:2px}.side-toggle button{min-height:36px;padding:5px 8px;font-size:.87rem;gap:6px}.side-suffix{display:none}
+  #mobile-search{display:block;flex:none;min-height:40px;padding:4px 9px;white-space:nowrap;color:#f3efe4;background:#ffffff12;border:1px solid #ffffff35;border-radius:8px;font-size:13px}
+  #mobile-search[aria-expanded=true]{background:var(--card);color:var(--ink)}
+  #tree-search{display:none;position:absolute;z-index:8;top:calc(100% + 4px);left:9px;right:9px;min-width:0;padding:7px;background:var(--dark);border-radius:9px;box-shadow:0 5px 15px #19281935}
+  #tree-search.mobile-open{display:flex}#tree-search input{width:100%;font-size:16px;min-height:40px}#tree-search .float{width:100%;margin-top:3px}
+  .sub{position:relative;flex-wrap:nowrap;gap:4px;padding:5px 8px;overflow:visible}.sub .rule{display:none}
+  .home-button,.branch-tools button,#mobile-places{font-size:12px;min-height:38px;padding:4px 7px;white-space:nowrap}.branch-tools{gap:3px}
+  #mobile-places{display:block;margin-left:auto}#mobile-places.active{background:#e9f0e5;border-color:#84a08c;color:#244e3b}
+  .sub .place-key{display:none;position:absolute;z-index:7;top:calc(100% + 4px);left:7px;right:7px;flex-wrap:wrap;max-height:40vh;overflow-y:auto;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:9px;box-shadow:0 5px 15px #19281932}
+  .sub .place-key.mobile-open{display:flex}.place-key button{min-height:32px}
+}
 </style>
 </head>
 <body class="tree-mode">
 <header class="top">
   <div class="bar">
-    <h1 class="brand"><span class="mark" aria-hidden="true">W</span><span>Weitner <span class="lite">Family Tree</span></span></h1>
-    <div class="side-toggle" id="side" role="group" aria-label="Side of the family"><button type="button" data-side="kathy" aria-pressed="true"><i aria-hidden="true"></i>Kathy’s side</button><button type="button" data-side="david" aria-pressed="false"><i aria-hidden="true"></i>David’s side</button></div>
+    <h1 class="brand" aria-label="Weitner Family Tree"><span class="mark" aria-hidden="true">W</span><span class="brand-name">Weitner <span class="lite">Family Tree</span></span></h1>
+    <div class="side-toggle" id="side" role="group" aria-label="Side of the family"><button type="button" data-side="kathy" aria-pressed="true" aria-label="Kathy’s side"><i aria-hidden="true"></i><span>Kathy<span class="side-suffix">’s side</span></span></button><button type="button" data-side="david" aria-pressed="false" aria-label="David’s side"><i aria-hidden="true"></i><span>David<span class="side-suffix">’s side</span></span></button></div>
+    <button id="mobile-search" class="mobile-control" type="button" aria-controls="tree-search" aria-expanded="false">Search</button>
     <div id="tree-search"><label for="person-search" class="sr">Find a person</label><input id="person-search" type="search" placeholder="Find a person" autocomplete="off" aria-controls="people-results" aria-expanded="false"><div id="people-results" class="float" hidden></div></div>
   </div>
   <div class="sub">
     <button id="tree-home" class="home-button" type="button" title="Return to Kathy" aria-label="Home, return to Kathy">Home</button>
     <div class="branch-tools" role="group" aria-label="Branches"><button type="button" id="expand-all">Expand all</button><button type="button" id="collapse-all">Collapse all</button></div>
+    <button id="mobile-places" class="mobile-control" type="button" aria-controls="place-key" aria-expanded="false">Places</button>
     <span class="rule" aria-hidden="true"></span>
     <div id="place-key" class="place-key" role="group" aria-label="Highlight a place"></div>
   </div>
@@ -500,10 +519,12 @@ function renderPlaceKey() {
   const counts=new Map();
   for (const id of new Set(graphCards.map(n=>n.person))) for (const k of placesOf(id).keys) counts.set(k,(counts.get(k)||0)+1);
   if (state.region && !counts.has(state.region)) state.region=null;
+  $('mobile-places').classList.toggle('active',Boolean(state.region));
+  $('mobile-places').setAttribute('aria-label',state.region?'Places, '+regions[state.region].name+' highlighted':'Places');
   key.replaceChildren();
   for (const k of Object.keys(regions).filter(k=>counts.has(k))) {
     const r=regions[k];
-    const b=btn('',()=>{ state.region=state.region===k?null:k; renderPlaceKey(); applyHighlight(); },'');
+    const b=btn('',()=>{ state.region=state.region===k?null:k; renderPlaceKey(); applyHighlight(); setMobilePlaces(false); },'');
     b.style.setProperty('--rc',r.color);
     b.style.setProperty('--rs',r.tint);
     b.setAttribute('aria-pressed',String(state.region===k));
@@ -511,7 +532,7 @@ function renderPlaceKey() {
     b.append(stopChip({key:k,code:r.code||sampleCode(k)}),document.createTextNode(r.name),make('span',String(counts.get(k)),'count'));
     key.append(b);
   }
-  if (state.region) key.append(btn('Clear',()=>{ state.region=null; renderPlaceKey(); applyHighlight(); },'clear'));
+  if (state.region) key.append(btn('Clear',()=>{ state.region=null; renderPlaceKey(); applyHighlight(); setMobilePlaces(false); },'clear'));
 }
 // The code most used for a region among the cards in view, for the key's sample chip.
 function sampleCode(k) {
@@ -1880,11 +1901,30 @@ function personSearch() {
     label(id)+(lifespan(id)?' · '+lifespan(id):'')+(isCandidate(id)?' · Proposed relative':''),()=>{
       input.value='';
       personSearch();
+      setMobileSearch(false);
       centerOn(id);
     }));
   if (!results.length) paragraph(box,'No matching profiles.');
 
 }
+function setMobileSearch(open) {
+  $('tree-search').classList.toggle('mobile-open',open);
+  $('mobile-search').setAttribute('aria-expanded',String(open));
+  if (open) {
+    setMobilePlaces(false);
+    $('person-search').focus();
+  } else {
+    $('people-results').hidden=true;
+    $('person-search').setAttribute('aria-expanded','false');
+  }
+}
+function setMobilePlaces(open) {
+  $('place-key').classList.toggle('mobile-open',open);
+  $('mobile-places').setAttribute('aria-expanded',String(open));
+  if (open) setMobileSearch(false);
+}
+$('mobile-search').onclick=()=>setMobileSearch($('mobile-search').getAttribute('aria-expanded')!=='true');
+$('mobile-places').onclick=()=>setMobilePlaces($('mobile-places').getAttribute('aria-expanded')!=='true');
 $('directory-search').oninput=renderDirectory;
 $('directory-group').onchange=renderDirectory;
 // Return to the chosen side and select its starting profile.
@@ -2008,7 +2048,10 @@ viewport.addEventListener('wheel',ev=>{
 $('profile').addEventListener('keydown',e=>{ if (e.key==='Escape') closeProfile(); });
 $('person-search').oninput=personSearch;
 $('person-search').onkeydown=e=>{
-  if (e.key==='Escape') {$('person-search').value='';personSearch();}
+  if (e.key==='Escape') {
+    $('person-search').value='';personSearch();
+    if ($('mobile-search').getAttribute('aria-expanded')==='true') { setMobileSearch(false); $('mobile-search').focus(); }
+  }
   if (e.key==='ArrowDown') $('people-results').querySelector('button')?.focus();
 };
 // Handle the outside click before other controls act, so selecting a new person
@@ -2039,10 +2082,8 @@ document.addEventListener('click',e=>{
   if (!panel.hidden) closeProfile(false);
 },true);
 document.addEventListener('click',e=>{
-  if (!$('tree-search').contains(e.target)) {
-    $('people-results').hidden=true;
-    $('person-search').setAttribute('aria-expanded','false');
-  }
+  if (!$('tree-search').contains(e.target)&&!$('mobile-search').contains(e.target)) setMobileSearch(false);
+  if (!$('place-key').contains(e.target)&&!$('mobile-places').contains(e.target)) setMobilePlaces(false);
 });
 $('person-search').onfocus=personSearch;
 for (const status of [...new Set(data.entries.map(e=>e.status))].sort()) $('e-status').append(new Option(status,status));
