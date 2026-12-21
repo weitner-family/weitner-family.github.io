@@ -111,15 +111,28 @@ body{font-size:14px;line-height:1.45}
   .bar{position:relative;flex-wrap:nowrap;gap:7px;padding:5px 9px}
   .brand{flex:none;min-width:0;gap:0}.brand .brand-name{display:none}.brand .mark{width:30px;height:30px}
   .side-toggle{order:0;flex:1 1 auto;min-width:0;padding:2px;gap:2px}.side-toggle button{min-height:36px;padding:5px 8px;font-size:.87rem;gap:6px}.side-suffix{display:none}
-  #mobile-search{display:block;flex:none;min-height:40px;padding:4px 9px;white-space:nowrap;color:#f3efe4;background:#ffffff12;border:1px solid #ffffff35;border-radius:8px;font-size:13px}
-  #mobile-search[aria-expanded=true]{background:var(--card);color:var(--ink)}
+  #search-toggle{display:block;flex:none;min-height:40px;padding:4px 9px;white-space:nowrap;color:#f3efe4;background:#ffffff12;border:1px solid #ffffff35;border-radius:8px;font-size:13px}
+  #search-toggle .search-icon{display:none}#search-toggle[aria-expanded=true]{background:var(--card);color:var(--ink)}
   #tree-search{display:none;position:absolute;z-index:8;top:calc(100% + 4px);left:9px;right:9px;min-width:0;padding:7px;background:var(--dark);border-radius:9px;box-shadow:0 5px 15px #19281935}
-  #tree-search.mobile-open{display:flex}#tree-search input{width:100%;font-size:16px;min-height:40px}#tree-search .float{width:100%;margin-top:3px}
+  #tree-search.search-open{display:flex}#tree-search input{width:100%;font-size:16px;min-height:40px}#tree-search .float{width:100%;margin-top:3px}
   .sub{position:relative;flex-wrap:nowrap;gap:4px;padding:5px 8px;overflow:visible}.sub .rule{display:none}
   .home-button,.branch-tools button,#mobile-places{font-size:12px;min-height:38px;padding:4px 7px;white-space:nowrap}.branch-tools{gap:3px}
   #mobile-places{display:block;margin-left:auto}#mobile-places.active{background:#e9f0e5;border-color:#84a08c;color:#244e3b}
   .sub .place-key{display:none;position:absolute;z-index:7;top:calc(100% + 4px);left:7px;right:7px;flex-wrap:wrap;max-height:40vh;overflow-y:auto;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:9px;box-shadow:0 5px 15px #19281932}
   .sub .place-key.mobile-open{display:flex}.place-key button{min-height:32px}
+}
+
+/* Desktop keeps the logo and side switch together, with an on-demand search at right. */
+@media(min-width:601px) and (hover:hover),(min-width:961px){
+  .bar{position:relative;flex-wrap:nowrap;gap:12px;padding:6px max(15px,calc((100vw - 1420px)/2))}
+  .brand{flex:none;gap:7px;font-size:1.1rem}.brand .mark{width:28px;height:28px;font-size:1rem}
+  .side-toggle{order:0;flex:none;padding:2px;gap:3px}.side-toggle button{padding:5px 12px;font-size:.85rem;gap:7px}
+  #search-toggle{display:grid;place-items:center;flex:none;margin-left:auto;width:38px;height:38px;padding:0;background:#ffffff12;color:#f3efe4;border:1px solid #ffffff35;border-radius:8px}
+  #search-toggle .search-text{display:none}#search-toggle[aria-expanded=true]{background:var(--card);color:var(--ink)}
+  #tree-search{display:none;position:absolute;z-index:8;top:calc(100% + 4px);right:max(15px,calc((100vw - 1420px)/2));left:auto;width:min(350px,calc(100vw - 30px));min-width:0;padding:7px;background:var(--dark);border:1px solid #ffffff35;border-radius:9px;box-shadow:0 5px 15px #19281935}
+  #tree-search.search-open{display:flex}#tree-search input{width:100%;min-height:38px}#tree-search .float{width:100%;margin-top:3px}
+  .sub{background:var(--dark);color:#f3efe4;gap:8px;padding:5px max(15px,calc((100vw - 1420px)/2));border-top:1px solid #ffffff18;border-bottom:1px solid #d8d1be}
+  .sub .rule{background:#ffffff30}.branch-tools button{background:#ffffff10;color:#f3efe4;border-color:#ffffff35;padding:5px 9px;font-size:12px}.branch-tools button:hover:not(:disabled){background:#ffffff24;color:#fff}
 }
 </style>
 </head>
@@ -128,7 +141,7 @@ body{font-size:14px;line-height:1.45}
   <div class="bar">
     <h1 class="brand" aria-label="Weitner Family Tree"><span class="mark" aria-hidden="true">W</span><span class="brand-name">Weitner <span class="lite">Family Tree</span></span></h1>
     <div class="side-toggle" id="side" role="group" aria-label="Side of the family"><button type="button" data-side="kathy" aria-pressed="true" aria-label="Kathy’s side"><i aria-hidden="true"></i><span>Kathy<span class="side-suffix">’s side</span></span></button><button type="button" data-side="david" aria-pressed="false" aria-label="David’s side"><i aria-hidden="true"></i><span>David<span class="side-suffix">’s side</span></span></button></div>
-    <button id="mobile-search" class="mobile-control" type="button" aria-controls="tree-search" aria-expanded="false">Search</button>
+    <button id="search-toggle" class="mobile-control" type="button" aria-label="Search" aria-controls="tree-search" aria-expanded="false"><svg class="search-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.7" cy="10.7" r="6.7"/><path d="m16 16 4.5 4.5"/></svg><span class="search-text">Search</span></button>
     <div id="tree-search"><label for="person-search" class="sr">Find a person</label><input id="person-search" type="search" placeholder="Find a person" autocomplete="off" aria-controls="people-results" aria-expanded="false"><div id="people-results" class="float" hidden></div></div>
   </div>
   <div class="sub">
@@ -1901,15 +1914,15 @@ function personSearch() {
     label(id)+(lifespan(id)?' · '+lifespan(id):'')+(isCandidate(id)?' · Proposed relative':''),()=>{
       input.value='';
       personSearch();
-      setMobileSearch(false);
+      setSearchOpen(false);
       centerOn(id);
     }));
   if (!results.length) paragraph(box,'No matching profiles.');
 
 }
-function setMobileSearch(open) {
-  $('tree-search').classList.toggle('mobile-open',open);
-  $('mobile-search').setAttribute('aria-expanded',String(open));
+function setSearchOpen(open) {
+  $('tree-search').classList.toggle('search-open',open);
+  $('search-toggle').setAttribute('aria-expanded',String(open));
   if (open) {
     setMobilePlaces(false);
     $('person-search').focus();
@@ -1921,9 +1934,9 @@ function setMobileSearch(open) {
 function setMobilePlaces(open) {
   $('place-key').classList.toggle('mobile-open',open);
   $('mobile-places').setAttribute('aria-expanded',String(open));
-  if (open) setMobileSearch(false);
+  if (open) setSearchOpen(false);
 }
-$('mobile-search').onclick=()=>setMobileSearch($('mobile-search').getAttribute('aria-expanded')!=='true');
+$('search-toggle').onclick=()=>setSearchOpen($('search-toggle').getAttribute('aria-expanded')!=='true');
 $('mobile-places').onclick=()=>setMobilePlaces($('mobile-places').getAttribute('aria-expanded')!=='true');
 $('directory-search').oninput=renderDirectory;
 $('directory-group').onchange=renderDirectory;
@@ -2050,7 +2063,7 @@ $('person-search').oninput=personSearch;
 $('person-search').onkeydown=e=>{
   if (e.key==='Escape') {
     $('person-search').value='';personSearch();
-    if ($('mobile-search').getAttribute('aria-expanded')==='true') { setMobileSearch(false); $('mobile-search').focus(); }
+    if ($('search-toggle').getAttribute('aria-expanded')==='true') { setSearchOpen(false); $('search-toggle').focus(); }
   }
   if (e.key==='ArrowDown') $('people-results').querySelector('button')?.focus();
 };
@@ -2082,7 +2095,7 @@ document.addEventListener('click',e=>{
   if (!panel.hidden) closeProfile(false);
 },true);
 document.addEventListener('click',e=>{
-  if (!$('tree-search').contains(e.target)&&!$('mobile-search').contains(e.target)) setMobileSearch(false);
+  if (!$('tree-search').contains(e.target)&&!$('search-toggle').contains(e.target)) setSearchOpen(false);
   if (!$('place-key').contains(e.target)&&!$('mobile-places').contains(e.target)) setMobilePlaces(false);
 });
 $('person-search').onfocus=personSearch;
