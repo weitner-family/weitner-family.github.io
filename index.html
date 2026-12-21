@@ -75,7 +75,9 @@ body{font-size:14px;line-height:1.45}
 .event-heading{display:flex;align-items:baseline;justify-content:space-between;gap:3px 12px;flex-wrap:wrap}
 .event-heading strong{font-size:14px;font-weight:650}
 .event-heading time{font-size:12px;font-weight:500}
-.event-body>.fact-description{display:block;margin-top:3px;line-height:1.45}
+.event-body>.fact-description,.event-detail>.fact-description{display:block;margin-top:3px;line-height:1.45}
+.event-detail{margin-top:5px}
+.event-detail .event-heading strong{font-size:12px;color:var(--muted)}
 .event-caution{font-size:12px;color:#783f17;margin-top:2px}
 .event-note{font-size:12px;color:var(--muted);white-space:pre-wrap}
 .undated-heading{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:16px 0 4px}
@@ -1721,10 +1723,7 @@ function eventSymbol(type) {
   mark.append(icon);
   return mark;
 }
-function factRow(f) {
-  const row=make('li','','compact-event');
-  row.append(eventSymbol(f.type));
-  const body=make('div','','event-body');
+function appendEventDetail(body,f) {
   const heading=make('div','','event-heading');
   heading.append(make('strong',f.label||FACT_NAMES[f.type]||f.type));
   if (f.date) heading.append(make('time',f.date));
@@ -1734,6 +1733,22 @@ function factRow(f) {
   const caution=cautionText(f);
   if (caution) paragraph(body,caution,'event-caution');
   if (!f.downloadedFact) for (const note of f.notes||[]) paragraph(body,note,'event-note');
+}
+function factRow(events) {
+  const combined=events.length>1;
+  const row=make('li','','compact-event');
+  row.append(eventSymbol(combined?'death':events[0].type));
+  const body=make('div','','event-body');
+  if (combined) {
+    const heading=make('div','','event-heading');
+    heading.append(make('strong','Death & burial'));
+    body.append(heading);
+    for (const event of events) {
+      const detail=make('div','','event-detail');
+      appendEventDetail(detail,event);
+      body.append(detail);
+    }
+  } else appendEventDetail(body,events[0]);
   row.append(body);
   return row;
 }
@@ -1855,14 +1870,19 @@ function renderStories(panel,stories,collector) {
 }
 function renderTimeline(panel,facts,brief) {
   if (!facts.length) return;
+  const deaths=facts.filter(f=>f.type==='death');
+  const burials=facts.filter(f=>f.type==='burial');
+  const combined=deaths.length&&burials.length?[...deaths,...burials]:[];
+  const anchor=facts.find(f=>combined.includes(f)&&f.date)||facts.find(f=>combined.includes(f));
+  const groups=facts.flatMap(f=>f===anchor?[combined]:combined.includes(f)?[]:[[f]]);
   const section=profileSection(panel,'Life events');
-  section.querySelector('h3').append(' ',make('span',String(facts.length),'count-pill'));
-  const dated=facts.filter(f=>f.date), undated=facts.filter(f=>!f.date);
+  section.querySelector('h3').append(' ',make('span',String(groups.length),'count-pill'));
+  const dated=groups.filter(group=>group.some(f=>f.date)), undated=groups.filter(group=>group.every(f=>!f.date));
   for (const [i,events] of [dated,undated].entries()) {
     if (!events.length) continue;
     if (i&&dated.length) section.append(make('h4','Undated','undated-heading'));
     const list=make('ol','','event-list');
-    for (const f of events) list.append(factRow(f));
+    for (const group of events) list.append(factRow(group));
     section.append(list);
   }
 }
