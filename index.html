@@ -2163,9 +2163,6 @@ function resize(){
  const dpi=Math.min(devicePixelRatio,2,Math.sqrt(2350000/(w*h)));
  canvas.width=w*dpi;canvas.height=h*dpi;canvas.style.width=w+'px';canvas.style.height=h+'px';
  ctx.setTransform(dpi,0,0,dpi,0,0);
- for (const part of viewerParts) {
-  part.style.transformOrigin=(w/2-part.offsetLeft)+'px '+(h/2-part.offsetTop)+'px';
- }
 }
 function gradient(a,b,colors){
  const g=ctx.createLinearGradient(...a,...b);
@@ -2668,7 +2665,7 @@ function draw(seconds){
  const pull=Math.max(0,t-.50);
  const reveal=ease(t,3.48,4.87);
  const climb=ease(t,3.52,5.75);
- const dive=ease(t,4.65,6.65);
+ const dive=ease(t,4.65,6.38);
  const sweep=ease(t,0,2.82);
  const yaw=.54*(1-sweep)-.18*Math.sin(sweep*PI);
  const bank=-.24*(1-sweep)+.085*Math.sin(t*1.54)*(1-climb);
@@ -2693,15 +2690,6 @@ function draw(seconds){
  }
  const face=(x,y,z)=>[P(-x,y,-z),P(x,y,-z),P(x,y,z),P(-x,y,z)];
  const outer=face(160,0,119),rim=face(152,0,111),base=face(152,-153,111);
- const [bx,by]=P(0,-153,0);
- const target=Math.min(1,zoom*D/(D+153*s)*Math.min(264/w,190/h));
- // Keep both parts of the live page aligned as the camera enters the gift.
- const transform='translate('+(bx-w/2)+'px,'+(by-h/2)+'px) scale('+target+')';
- const opacity=ease(t,5.14,6.38);
- for (const part of viewerParts) {
-  part.style.transform=transform;
-  part.style.opacity=opacity;
- }
  skip.style.opacity=1-ease(t,4.85,5.97);
  const hole=rim.concat([rim[0]]).map(([x,y])=>x+'px '+y+'px').join(',');
  scene.style.clipPath='polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,'+hole+')';
@@ -2727,8 +2715,32 @@ function draw(seconds){
   const midpoint=points=>points[i].map((v,k)=>(v+points[j][k])/2);
   polygon([rim[i],rim[j],base[j],base[i]],gradient(midpoint(rim),midpoint(base),['#822320','#c27835','#ffcd79','#ffefbd']),'#f3c06c');
  }
- ctx.globalAlpha=1-ease(t,5.02,6.4);
- polygon(base,'#fff3d3');ctx.restore();
+ // The tree stays at its final size behind the opening. Clear the warm light
+ // from the centre first, then let the edges come into focus as the walls pass.
+ if(t<=5.35){
+  polygon(base,'#fff3d3');
+ }else if(t<6.6){
+  const light=ctx.createRadialGradient(w/2,h/2,0,w/2,h/2,Math.hypot(w,h)/2);
+  for(let i=0;i<=8;i++){
+   const radius=i/8;
+   const delay=.42*radius;
+   const alpha=1-ease(t,5.35+delay,6.18+delay);
+   light.addColorStop(radius,'rgba(255,243,211,'+alpha+')');
+  }
+  polygon(base,light);
+  ctx.strokeStyle='#ffefbd';ctx.lineWidth=2;ctx.stroke();
+  // Feather the gold into the opening until each wall is off screen.
+  ctx.clip();
+  ctx.globalAlpha=1-ease(t,5.98,6.5);
+  const middle=P(0,-153,0);
+  for(let i=0;i<4;i++){
+   const edge=base[i].map((v,k)=>(v+base[(i+1)%4][k])/2);
+   const inner=edge.map((v,k)=>mix(v,middle[k],.34));
+   ctx.fillStyle=gradient(edge,inner,['#ffefbd','#fff3d375','#fff3d300']);
+   ctx.fillRect(0,0,w,h);
+  }
+ }
+ ctx.restore();
  const a=reveal*1.93+.049*Math.sin(PI*ease(t,4.87,5.26));
  function lid(x,z,offset){return P(x,z*Math.sin(a)+offset*Math.cos(a),-124+z*Math.cos(a)-offset*Math.sin(a))}
  if(D*eye[0]>168)paper((z,y)=>lid(168,z+124,33-y),124,46,['#64051e','#8e1b28','#611421']);
@@ -2761,25 +2773,14 @@ function draw(seconds){
  ctx.fillStyle=vignette;ctx.fillRect(0,0,w,h);ctx.restore()
 }
 let frame,elapsed=0,last=0;
-const savedStyles=viewerParts.map(part=>({
- transform:part.style.transform,
- transformOrigin:part.style.transformOrigin,
- opacity:part.style.opacity,
- inert:part.inert
-}));
+const previousInert=viewerParts.map(part=>part.inert);
 let active=false;
 function finish(){
  if (!active) return;
  active=false;
  cancelAnimationFrame(frame);
  cover.hidden=true;
- viewerParts.forEach((part,i)=>{
-  const saved=savedStyles[i];
-  part.style.transform=saved.transform;
-  part.style.transformOrigin=saved.transformOrigin;
-  part.style.opacity=saved.opacity;
-  part.inert=saved.inert;
- });
+ viewerParts.forEach((part,i)=>{part.inert=previousInert[i]});
  if (document.activeElement===skip) skip.blur();
  canvas.width=cloth.width=0;bw=bh=0;pixels=zbuf=null;
  window.removeEventListener('resize',onResize);
