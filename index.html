@@ -110,11 +110,11 @@ body{font-size:14px;line-height:1.45}
 <header class="top">
   <div class="bar">
     <h1 class="brand"><span class="mark" aria-hidden="true">W</span><span>Weitner <span class="lite">Family Tree</span></span></h1>
-    <div class="side-toggle" id="side" role="group" aria-label="Side of the family"><button type="button" data-side="david" aria-pressed="true"><i aria-hidden="true"></i>David’s side</button><button type="button" data-side="kathy" aria-pressed="false"><i aria-hidden="true"></i>Kathy’s side</button></div>
+    <div class="side-toggle" id="side" role="group" aria-label="Side of the family"><button type="button" data-side="kathy" aria-pressed="true"><i aria-hidden="true"></i>Kathy’s side</button><button type="button" data-side="david" aria-pressed="false"><i aria-hidden="true"></i>David’s side</button></div>
     <div id="tree-search"><label for="person-search" class="sr">Find a person</label><input id="person-search" type="search" placeholder="Find a person" autocomplete="off" aria-controls="people-results" aria-expanded="false"><div id="people-results" class="float" hidden></div></div>
   </div>
   <div class="sub">
-    <button id="tree-home" class="home-button" type="button" title="Return to David" aria-label="Home, return to David">Home</button>
+    <button id="tree-home" class="home-button" type="button" title="Return to Kathy" aria-label="Home, return to Kathy">Home</button>
     <div class="branch-tools" role="group" aria-label="Branches"><button type="button" id="expand-all">Expand all</button><button type="button" id="collapse-all">Collapse all</button></div>
     <span class="rule" aria-hidden="true"></span>
     <div id="place-key" class="place-key" role="group" aria-label="Highlight a place"></div>
@@ -263,7 +263,8 @@ const indexed = [...findings, ...data.entries.filter(e => e.kind !== 'finding')]
   return {e, search: normalize(strings.filter(Boolean).join(' '))};
 });
 const chartPadding=560;
-const state={center:null,selection:data.roots.David,page:0,person:null,zoom:1,focusPadding:chartPadding,open:new Set(),side:'david',region:null};
+const initialZoom=window.matchMedia('(max-width:880px),(hover:none) and (pointer:coarse)').matches ? .65 : .8;
+const state={center:null,selection:data.roots.Kathy,page:0,person:null,zoom:initialZoom,focusPadding:chartPadding,open:new Set(),side:'kathy',region:null};
 const pageSize=18;
 let graphCards=[], layout=null;
 
