@@ -442,3 +442,5 @@ The six **GPT-6.1 Terra** researchers self-claimed and returned outcomes on **12
 ## Schaefer–Kleinmann review — December 22, 2026
 
 - Manhattan marriage 4248 is an original for Adam Schaefer and Adaline Kleimann, 9 April 1892; the match to RI1/RI2 is supported by names, ages and Bremen origin. Marriage recognition awaits owner approval. Rudolph’s parent links remain provisional; no childhood census or baptism original naming parents was found. The 1900/1901 birth conflict remains open. The 1929 NJ bride index remains a lead, and its return unread. See [David research log](Weitner-Genealogy-David-Research-Log.md#schaeferkleinmann-parentage-and-marriage-review--december-22-2026).
+
+- **Owner approval received:** Recognize Adam and Adeline’s 1892 marriage in RF1; Rudolph’s two proposed parent links remain provisional. See [David research log](Weitner-Genealogy-David-Research-Log.md#owner-approved-schaefer-marriage--december-22-2026).
