@@ -140,8 +140,6 @@ body{font-size:14px;line-height:1.45}
   .brand .brand-name{display:none}
 }
 
-@media(max-width:360px){.sub:has(#people-directory:not([hidden])){flex-wrap:wrap}}
-
 /* Christmas gift opening */
 #gift-intro[hidden]{display:none}
 #gift-intro{position:fixed;inset:0;z-index:1000;overflow:hidden;color:var(--paper);text-align:center;isolation:isolate}
@@ -163,9 +161,8 @@ body{font-size:14px;line-height:1.45}
     <div id="tree-search"><label for="person-search" class="sr">Find a person</label><input id="person-search" type="search" placeholder="Find a person" autocomplete="off" aria-controls="people-results" aria-expanded="false"><div id="people-results" class="float" hidden></div></div>
   </div>
   <div class="sub">
-    <button id="people-directory" class="home-button" type="button" hidden>People</button>
     <button id="tree-home" class="home-button" type="button" title="Return to Kathy" aria-label="Home, return to Kathy">Home</button>
-    <div class="branch-tools" role="group" aria-label="Branches"><button type="button" id="expand-all">Expand all</button><button type="button" id="collapse-all">Collapse all</button></div>
+    <div class="branch-tools" role="group" aria-label="Branches"><button type="button" id="collapse-all">Collapse all</button></div>
     <button id="mobile-places" class="mobile-control" type="button" aria-controls="place-key" aria-expanded="false">Places</button>
     <span class="rule" aria-hidden="true"></span>
     <div id="place-key" class="place-key" role="group" aria-label="Highlight a place"></div>
@@ -1409,7 +1406,6 @@ function renderTree(keepViewport=false) {
     graph.append(control);
     b.button=control;
   }
-  $('expand-all').disabled=!layout.branches.some(b=>!b.open&&!b.unavailable);
   $('collapse-all').disabled=!state.open.size;
   updateRoving();
   renderPlaceKey();
@@ -2027,10 +2023,8 @@ function setMobilePlaces(open) {
 $('search-toggle').onclick=()=>setSearchOpen($('search-toggle').getAttribute('aria-expanded')!=='true');
 $('mobile-places').onclick=()=>setMobilePlaces($('mobile-places').getAttribute('aria-expanded')!=='true');
 if (data.integration) {
-  $('people-directory').hidden=false;
   $('directory-evidence').hidden=false;
   $('directory-search').placeholder='Name or profile ID';
-  $('people-directory').onclick=()=>{setSearchOpen(false);openDirectory();};
   $('directory-evidence').onclick=()=>openEvidence();
   $('e-kind').append(new Option('Record comparisons','comparison'));
 }
@@ -2064,7 +2058,6 @@ $('zoom-fit').onclick=()=>{
   const extraPadding=2*(chartPadding-160);
   applyZoom(Math.min(1,$('viewport').clientWidth/(layout.width-extraPadding),$('viewport').clientHeight/(layout.height-extraPadding)),{x:layout.width/2,y:layout.height/2});
 };
-$('expand-all').onclick=()=>setOpen(new Set(famChildren.keys()));
 $('collapse-all').onclick=()=>setOpen(new Set());
 const viewport=$('viewport');
 let drag=null, dragged=false;
