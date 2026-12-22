@@ -450,3 +450,9 @@ The six **GPT-6.1 Terra** researchers self-claimed and returned outcomes on **12
 ## Schaefer–Kleinmann parent-name review — December 22, 2026
 
 - Certificate 4248 explicitly names Peter Schaefer, Luisa Höh, Henry Kleimann and Meta Lennecke (best reading). Propose Adam’s two parent connections and Adeline’s father connection to the corresponding FamilySearch candidates and the certificate name on her existing mother RI50; hold the Meta Von Loenke identity for resolution. Await owner approval. The 1915 state census search required sign-in and USGenWeb lists no transcriptions in target 1910 districts; no child household or original baptism read. See [David log](Weitner-Genealogy-David-Research-Log.md#certificate-4248-parent-name-review--december-22-2026).
+
+- **Owner approval received:** Peter and Luisa are documented parents of Adam, Henry is documented father of Adeline, and her existing mother RI50 is recorded as Meta Lennecke (best certificate reading; Von Loenke retained as alternate). Keep LBN9-6N5 as an unresolved possible identity and both of Rudolph’s parent edges provisional.
+
+## Kraus–Heblich parentage review — December 22, 2026
+
+- No parent upgrade: Carl’s reported 1932 NYC death and parents remain unverified; the Bronx exact-name search returned no digitized result. Philippina’s 1942 death parent report conflicts with the unsourced FamilySearch pair. Feil baptism volume identified but no entry read; FamilySearch catalog redirected to sign-in. A potentially useful Images route under Feilbingert, Bad Kreuznach remains untested for coverage and access. See the [David log](Weitner-Genealogy-David-Research-Log.md#krausheblich-parentage-review--december-22-2026).
