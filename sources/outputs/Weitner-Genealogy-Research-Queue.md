@@ -434,3 +434,11 @@ The six **GPT-6.1 Terra** researchers self-claimed and returned outcomes on **12
 - **Crook–Vogle targeted follow-up, December 21, 2026:** AGS Lowndes sheet searched for six specified surnames; only Cook matched, including James W dated 1870. No attributable 1898–1910 probate entry or parent-naming sibling record reached. One accessible 1899 Citizen-Examiner page yielded no Crook in searchable text; no free 1898 run found. See latest Kathy log for scope; no relationship upgrade.
 
 - Kwiatkowski–Topolewski, December 21: 1915 FamilySearch Regina query redirected to sign-in without results; 1890 Maasdam Józef index is an unassigned age-compatible candidate, original line unread. Parish custody guides do not supply a free searchable register. See Kathy research log, December 21 census, parish and arrival access. Federal 1900/1910 and 1905 state searches remain open; no relationship upgrade.
+
+## Schaeffer–McCabe–Crook identity review — December 22, 2026
+
+- **Open:** Charles and Mary Schaeffer are parents of the 1900 milliner and candidates for Marie Crook's parents; the missing link is an independent record connecting the milliner/court McCabe to the Crook household. Neither the Camden nor Saint Boniface baptism is attributed; obtain freely readable fuller entries naming parents and child, if a new route emerges. Search further via records independently identifying the 1930 McCabe children or Louisa Maroney and their relatives. FamilySearch transfer IDs G2DQ-QM2 and G2D3-GK3 are leads only and add no independent parent evidence. The 1907 certificate remains on hold unless a concrete free remote route is identified. See the [Kathy log](Weitner-Genealogy-Kathy-Research-Log.md#schaeffer–mccabe–crook-identity-review--december-22-2026).
+
+## Schaefer–Kleinmann review — December 22, 2026
+
+- Manhattan marriage 4248 is an original for Adam Schaefer and Adaline Kleimann, 9 April 1892; the match to RI1/RI2 is supported by names, ages and Bremen origin. Marriage recognition awaits owner approval. Rudolph’s parent links remain provisional; no childhood census or baptism original naming parents was found. The 1900/1901 birth conflict remains open. The 1929 NJ bride index remains a lead, and its return unread. See [David research log](Weitner-Genealogy-David-Research-Log.md#schaeferkleinmann-parentage-and-marriage-review--december-22-2026).
