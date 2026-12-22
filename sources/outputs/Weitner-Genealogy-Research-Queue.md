@@ -446,3 +446,7 @@ The six **GPT-6.1 Terra** researchers self-claimed and returned outcomes on **12
 - **Owner approval received:** Recognize Adam and Adeline’s 1892 marriage in RF1; Rudolph’s two proposed parent links remain provisional. See [David research log](Weitner-Genealogy-David-Research-Log.md#owner-approved-schaefer-marriage--december-22-2026).
 
 - **Provisional links displayed:** Owner approved displaying Adam and Adeline as provisional parents of Rudolph in RF1. Continue seeking childhood or marriage records naming his parents.
+
+## Schaefer–Kleinmann parent-name review — December 22, 2026
+
+- Certificate 4248 explicitly names Peter Schaefer, Luisa Höh, Henry Kleimann and Meta Lennecke (best reading). Propose Adam’s two parent connections and Adeline’s father connection to the corresponding FamilySearch candidates and the certificate name on her existing mother RI50; hold the Meta Von Loenke identity for resolution. Await owner approval. The 1915 state census search required sign-in and USGenWeb lists no transcriptions in target 1910 districts; no child household or original baptism read. See [David log](Weitner-Genealogy-David-Research-Log.md#certificate-4248-parent-name-review--december-22-2026).
