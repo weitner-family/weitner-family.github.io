@@ -227,3 +227,7 @@ Three **GPT-6.1 Terra** researchers self-claimed the first two readable-source r
 ## Owner-approved Schaefer marriage — December 22, 2026
 
 - The owner approved recognizing the existing RI1–RI2 marriage based on Manhattan certificate 4248. The identification is supported by the couple’s names, ages and bride’s Bremen origin. Neither of the proposed parent links to Rudolph is approved or established by this certificate; both remain provisional. [Original certificate](../work/nyc-certificates/manhattan-marriage-1892-4248.pdf) · [NYC archive](https://a860-historicalvitalrecords.nyc.gov/view/11807316).
+
+## Owner-approved display of provisional Schaefer parent links — December 22, 2026
+
+- At the owner’s request, display Adam Schaefer (RI1) and Adeline Dorothy Kleinmann (RI2) as provisional parents of Rudolph Henry Schaefer (I_1197913121) in family RF1. The family workbook and FamilySearch propose these connections. The 1892 original supports the couple’s marriage, while Rudolph’s parentage and birth-year conflict remain unresolved (D-SCH-PARENT; Pass 6 lines 134–142). The two connections are shown using the existing provisional styling. [Marriage certificate](../work/nyc-certificates/manhattan-marriage-1892-4248.pdf).
