@@ -460,3 +460,5 @@ The six **GPT-6.1 Terra** researchers self-claimed and returned outcomes on **12
 ## Velten–Gauer and Jungbluth review — December 22, 2026
 
 - **Sohren original found:** Birth act 18 of 1855 names Carolina, born 29 January at Sohren, and parents Matthias Velten and Maria Catharina Gauer. It supports the proposed parentage of the matching FamilySearch candidate, but the baptism and identification with Lina’s mother are not established. A second Carolina Velten appears in the annual index. Keep current provisional connections and seek an independent bridge before upgrading them; the 1898 certificate alone does not establish a marriage of Peter and Carolina. APERTUS Rhaunen 1876 search found no birth volume; 1877 was not searched. See [David log](Weitner-Genealogy-David-Research-Log.md#carolina-velten-of-sohren--december-22-2026).
+
+- **Owner direction:** Add Sohren birth act 18 as evidence. Display the combined Carolina profile’s link to Lina and her proposed parent links as provisional while the identity bridge remains unresolved. Lina’s certificate continues to document her mother’s name. See the latest David log.
