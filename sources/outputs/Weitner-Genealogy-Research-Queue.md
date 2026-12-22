@@ -456,3 +456,7 @@ The six **GPT-6.1 Terra** researchers self-claimed and returned outcomes on **12
 ## Kraus–Heblich parentage review — December 22, 2026
 
 - No parent upgrade: Carl’s reported 1932 NYC death and parents remain unverified; the Bronx exact-name search returned no digitized result. Philippina’s 1942 death parent report conflicts with the unsourced FamilySearch pair. Feil baptism volume identified but no entry read; FamilySearch catalog redirected to sign-in. A potentially useful Images route under Feilbingert, Bad Kreuznach remains untested for coverage and access. See the [David log](Weitner-Genealogy-David-Research-Log.md#krausheblich-parentage-review--december-22-2026).
+
+## Velten–Gauer and Jungbluth review — December 22, 2026
+
+- **Sohren original found:** Birth act 18 of 1855 names Carolina, born 29 January at Sohren, and parents Matthias Velten and Maria Catharina Gauer. It supports the proposed parentage of the matching FamilySearch candidate, but the baptism and identification with Lina’s mother are not established. A second Carolina Velten appears in the annual index. Keep current provisional connections and seek an independent bridge before upgrading them; the 1898 certificate alone does not establish a marriage of Peter and Carolina. APERTUS Rhaunen 1876 search found no birth volume; 1877 was not searched. See [David log](Weitner-Genealogy-David-Research-Log.md#carolina-velten-of-sohren--december-22-2026).
